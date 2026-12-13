@@ -163,7 +163,7 @@ const CONTENT = {
   sup{font-size:.6em}
 
   /* ---------- COVER ---------- */
-  #cover{position:fixed;inset:0;z-index:50;background:#FEF6EE; /* matches the illustration background */
+  #cover{position:fixed;inset:0;z-index:50;background:#FFF8F2; /* matches the illustration background */
     display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 24px 28px;text-align:center;
     transition:transform 1.1s cubic-bezier(.7,0,.2,1),opacity 1.1s ease}
   #cover.gone{transform:translateY(-100%);opacity:.4;pointer-events:none}
@@ -215,8 +215,6 @@ const CONTENT = {
   .date{font-family:var(--caps);font-size:clamp(24px,7vw,32px);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft);margin:8px 0 6px;font-weight:400}
   .date sup{font-size:.5em;vertical-align:.75em;margin-left:1px;letter-spacing:.06em}
   .place{font-family:var(--serif);font-style:italic;font-size:22px;letter-spacing:.04em;color:var(--text);margin:0 0 18px}
-  .scroll-cue{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px;font-family:var(--sans);font-size:11px;letter-spacing:.34em;color:var(--muted);text-decoration:none}
-  .scroll-cue svg{animation:bob 1.8s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(5px)}}
 
   h2{font-family:var(--caps);font-weight:400;font-size:clamp(26px,7.4vw,36px);letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
@@ -294,12 +292,12 @@ const CONTENT = {
   footer .corner{bottom:-8px;width:120px}
   footer .corner.bl{transform:scaleY(-1)}
   .foot-inner{position:relative;z-index:2;padding-top:24px}
-  .vignette{width:min(72vw,280px);margin:0 auto 18px;padding:18px 14px 6px;background:#FEFAF6;border-radius:999px 999px 22px 22px;
+  .vignette{width:min(72vw,280px);margin:0 auto 18px;padding:18px 14px 6px;background:#FEF9F5;border-radius:999px 999px 22px 22px;
     box-shadow:0 0 0 1px var(--gold),0 0 0 7px var(--wine-deep),0 0 0 8px rgba(194,142,132,.5),0 18px 40px rgba(0,0,0,.35)}
   .vignette img{display:block;width:100%;height:auto}
   .foot-script{font-family:var(--script);font-size:32px;line-height:1.25;color:var(--gold-soft)}
   .foot-script .names{font-size:clamp(28px,10.6vw,52px);white-space:nowrap;color:var(--text)}
-  .to-top{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-top:22px;font-family:var(--sans);font-size:11px;letter-spacing:.34em;color:var(--muted);text-decoration:none}
+  .to-top{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-top:34px;padding:8px 12px;font-family:var(--sans);font-size:11px;letter-spacing:.34em;color:var(--muted);text-decoration:none}
 
   .corner{position:absolute;width:130px;pointer-events:none;z-index:1;opacity:.95}
   .corner.tl{top:-6px;left:-10px}.corner.tr{top:-6px;right:-10px;transform:scaleX(-1)}
@@ -405,7 +403,7 @@ const CONTENT = {
   .rsvp-card.done > h2,.rsvp-card.done > .rsvp-deadline,.rsvp-card.done > .rsvp-intro{display:none}
   /* coloured text on maroon */
   .verse{color:var(--blush)}
-  .verse-ref,.parents-label,.day,.scroll-cue,.to-top,.transport-link{color:var(--gold-soft)}
+  .verse-ref,.parents-label,.day,.to-top,.transport-link{color:var(--gold-soft)}
   .invite-line{color:var(--ivory)}
   .person .name{color:var(--blush)}
   .amp{color:var(--gold)}
@@ -499,7 +497,7 @@ const CONTENT = {
   <h1 class="cover-names" data-c="cover.names"></h1>
   <p class="cover-line" data-c="cover.date"></p>
 
-  <img class="cover-art" id="coverImg" alt="Illustration of the bride and groom holding a bouquet" width="900" height="890">
+  <img class="cover-art" id="coverImg" alt="Illustration of the bride and groom holding a bouquet" width="844" height="834">
 
   <button class="open-btn" id="openBtn" data-c="cover.button"></button>
 </div>
@@ -540,8 +538,6 @@ const CONTENT = {
       <p class="place reveal" data-c="place"></p>
       <div class="date-band reveal" style="margin-top:0"><i></i><svg class="heart"><use href="#i-heart"/></svg><i></i></div>
 
-      <a class="scroll-cue" href="#events">SCROLL
-        <svg width="16" height="10" viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="#C28E84" stroke-width="1.6"/></svg></a>
     </div>
     <svg class="wave" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 Q100 0 200 22 T400 18 V44 H0Z" fill="#3A0612"/></svg>
   </section>
@@ -655,9 +651,6 @@ const CONTENT = {
         </div>
       </div>
 
-      <a class="to-top" href="#top">
-        <svg width="16" height="10" viewBox="0 0 16 10"><path d="M1 9l7-7 7 7" fill="none" stroke="#C28E84" stroke-width="1.6"/></svg>
-        SCROLL TO THE TOP</a>
     </div>
   </section>
 
@@ -665,9 +658,12 @@ const CONTENT = {
     <svg class="corner bl" viewBox="0 0 200 200" aria-hidden="true"><use href="#spray-d"/></svg>
     <svg class="corner br" viewBox="0 0 200 200" aria-hidden="true"><use href="#spray-d"/></svg>
     <div class="foot-inner reveal">
-      <div class="vignette"><img id="walkImg" alt="Illustration of Stephanie and Melroy walking away hand in hand" width="579" height="720"></div>
+      <div class="vignette"><img id="walkImg" alt="Illustration of Stephanie and Melroy walking away hand in hand" width="578" height="720"></div>
       <p class="foot-script"><span data-c="footer.line1"></span><br><span class="names" data-c="footer.line2"></span></p>
     </div>
+    <a class="to-top" href="#top">
+      <svg width="16" height="10" viewBox="0 0 16 10"><path d="M1 9l7-7 7 7" fill="none" stroke="#C28E84" stroke-width="1.6"/></svg>
+      SCROLL TO THE TOP</a>
   </footer>
 </main>
 
