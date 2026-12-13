@@ -117,7 +117,7 @@ const CONTENT = {
     maxGuests: 10,
     // Paste the Google Apps Script web app URL here (see setup guide).
     // Left empty, the form works in demo mode and saves nothing.
-    sheetUrl: "https://script.google.com/macros/s/AKfycby6At78Ikbv5L8UcNLmq02v8Fa6oh8So0Phz0zpN0p0COjeIlLAYgvKEYtQBp4gfCiF/exec",
+    sheetUrl: "",
     transportLabel: "I'd like transport between the hotel, church and reception",
     // Thank-you messages. {name} is replaced with the guest's first name.
     thanksYesTitle: "Thank You! We Look Forward to Celebrating With You!",
@@ -125,6 +125,16 @@ const CONTENT = {
     thanksNoTitle: "Thank You for Your Love and Wishes!",
     thanksNo: "Dear {name}, your response has been received. We'll miss you!",
     declineButton: "Send Our Love",
+  },
+
+  // After the wedding: from this moment the RSVP closes and the countdown becomes a thank-you.
+  // Preview it any time by adding ?preview=married to the site address.
+  afterWedding: {
+    from: "2027-05-18T00:00:00+04:00",
+    title: "Just Married",
+    message: "Thank you for celebrating with us and for all your love and blessings.",
+    albumLink: "",            // paste a photo album link here to show a "View the photos" button
+    albumButton: "View the photos",
   },
 
   footer: { line1: "With love,", line2: "Stephanie & Melroy" },
@@ -243,7 +253,10 @@ const CONTENT = {
   .tile{background:linear-gradient(160deg,#FBF6F1,var(--ivory-2));border-radius:18px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
     color:var(--rose);font-family:var(--serif);font-weight:600;font-size:clamp(26px,8vw,38px);box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(194,142,132,.6)}
   .tile-l{font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--gold-soft);margin-top:12px}
-  .married{font-family:var(--script);font-size:48px;color:var(--gold-soft)}
+  .married{font-family:var(--script);font-size:clamp(48px,14vw,72px);color:var(--gold-soft);line-height:1.1}
+  .married-msg{font-style:italic;font-size:21px;line-height:1.5;color:var(--ivory);max-width:420px;margin:10px auto 0}
+  .album-btn{margin-top:24px}
+  .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 
   /* RSVP */
   .rsvp-card{text-align:center}
@@ -570,7 +583,11 @@ const CONTENT = {
         <div><div class="tile" id="cd-m">0</div><p class="tile-l">MINS</p></div>
         <div><div class="tile" id="cd-s">0</div><p class="tile-l">SECS</p></div>
       </div>
-      <p class="married hidden" id="married">Just Married</p>
+      <div class="married-wrap hidden" id="married">
+        <p class="married" data-c="afterWedding.title"></p>
+        <p class="married-msg" id="marriedMsg"></p>
+        <a class="btn-out album-btn hidden" id="albumBtn" target="_blank" rel="noopener"><span class="t" data-c="afterWedding.albumButton"></span></a>
+      </div>
     </div>
     <svg class="wave" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 Q100 40 200 20 T400 24 V44 H0Z" fill="#2F040F"/></svg>
   </section>
@@ -626,6 +643,7 @@ const CONTENT = {
             <textarea id="fMsg" name="message" maxlength="600" placeholder="Share your warm wishes or a note for Stephanie &amp; Melroy..."></textarea>
           </div>
 
+          <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this field empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
           <p class="err" id="err" role="alert"></p>
           <button class="submit" type="submit" id="submitBtn">Confirm Attendance</button>
         </form>
@@ -736,9 +754,23 @@ const CONTENT = {
   // Countdown
   const target = new Date(CONTENT.countdownTo).getTime();
   const pad = n => String(n).padStart(2,'0');
+  const AW = CONTENT.afterWedding;
+  const previewMarried = /[?&]preview=married\b/.test(location.search);
+  const afterWedding = previewMarried || Date.now() >= new Date(AW.from).getTime();
+  function showMarried(){
+    document.getElementById('countdown').classList.add('hidden');
+    document.getElementById('married').classList.remove('hidden');
+  }
+  if (afterWedding){
+    document.getElementById('marriedMsg').textContent = AW.message;
+    if (AW.albumLink){ const b=document.getElementById('albumBtn'); b.href=AW.albumLink; b.classList.remove('hidden'); }
+    document.querySelector('.s-count h2').classList.add('hidden');
+    const rs=document.getElementById('rsvp'); if (rs){ rs.querySelector('.rsvp-card').classList.add('hidden'); rs.style.paddingTop='8px'; }
+    document.querySelectorAll('.transport-link').forEach(a=>a.classList.add('hidden'));
+  }
   function tick(){
     let s = Math.floor((target - Date.now())/1000);
-    if (s <= 0){ document.getElementById('countdown').classList.add('hidden'); document.getElementById('married').classList.remove('hidden'); return; }
+    if (s <= 0 || afterWedding){ showMarried(); return; }
     const d = Math.floor(s/86400); s%=86400;
     document.getElementById('cd-d').textContent = d;
     document.getElementById('cd-h').textContent = pad(Math.floor(s/3600));
@@ -782,8 +814,10 @@ const CONTENT = {
   $('plus').onclick  = ()=>{ if(count<MAX){count++;renderGuests();} };
   renderGuests();
 
+  const loadedAt = Date.now();
   $('rsvpForm').addEventListener('submit', async e=>{
     e.preventDefault();
+    const bot = $('fWebsite').value !== '' || (Date.now() - loadedAt) < 4000;
     const name = $('fName').value.trim();
     const guests = [...$('guestNames').querySelectorAll('input')].map(i=>i.value.trim());
     if (!name){ $('err').textContent = 'Please enter your full name.'; $('fName').focus(); return; }
@@ -798,10 +832,14 @@ const CONTENT = {
       guestNames: attending ? [name, ...guests].join(', ') : '',
       transport: attending && $('fTransport').checked ? 'Yes' : 'No',
       message: $('fMsg').value.trim(),
+      website: $('fWebsite').value,
+      elapsed: Date.now() - loadedAt,
     };
     $('submitBtn').disabled = true; $('submitBtn').textContent = 'Sending...';
     try {
-      if (R.sheetUrl) {
+      if (bot) {
+        await new Promise(r=>setTimeout(r,600));   // spam: show thanks, send nothing
+      } else if (R.sheetUrl) {
         await fetch(R.sheetUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) });
       } else {
         console.log('[RSVP demo mode, not saved]', data);
